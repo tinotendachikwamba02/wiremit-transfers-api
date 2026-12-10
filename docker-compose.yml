@@ -1,0 +1,13 @@
+﻿services:
+  api:
+    build: .
+    container_name: wiremit-transfers-api
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: sqlite:////data/wiremit.db
+    volumes:
+      - wiremit_data:/data
+
+volumes:
+  wiremit_data:
