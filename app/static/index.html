@@ -1,0 +1,508 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wiremit Transfers</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #0f766e;
+      --brand-dark: #115e59;
+      --danger: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 16px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .wrap {
+      max-width: 840px;
+      margin: 0 auto;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+    .meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+.btn-outline {
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-outline:hover, .btn-outline.active {
+      background: #f0fdfa;
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .tab {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: #f0fdfa;
+      color: var(--brand);
+      border-color: #99f6e4;
+    }
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .row-3 { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+    .btn {
+      margin-top: 14px;
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--brand-dark); }
+    .btn-cancel {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-cancel:hover { background: #fee2e2; }
+    .msg {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .msg.ok { display: flex; background: #dcfce7; color: #166534; }
+    .msg.err { display: flex; background: #fee2e2; color: #991b1b; }
+    .msg button {
+      background: none;
+      border: none;
+      color: inherit;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .PENDING { background: #fef3c7; color: #92400e; }
+    .PAID { background: #dcfce7; color: #166534; }
+    .CANCELLED { background: #f1f5f9; color: #475569; }
+    .FAILED { background: #fee2e2; color: #991b1b; }
+    .db-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 10px;
+    }
+    @media (max-width: 680px) {
+      .db-grid { grid-template-columns: 1fr; }
+    }
+    .db-sub {
+      margin: 10px 0 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #334155;
+    }
+    .mini-link {
+      background: none;
+      border: none;
+      color: var(--brand);
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+      font-size: 0.82rem;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Wiremit Transfers</h1>
+</div>
+      <div style="display: flex; align-items: center; gap: 8px;">
+<button type="button" class="btn-outline" id="viewDbBtn">View Database</button>
+      </div>
+    </div>
+
+    <div id="dbPanel" class="panel hidden">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;">
+        <h2 style="margin: 0; font-size: 1rem;">Seeded Reference Data (from <code>schema.sql</code>)</h2>
+        <span class="meta">Pre-loaded sample records used for testing &amp; lookups</span>
+      </div>
+
+      <div class="db-grid">
+        <div>
+          <div class="db-sub">Customers (IDs 1–4)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Quick Fill</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>Rudo Moyo</td>
+                <td><button type="button" class="mini-link" onclick="prefillCreate(1, 1)">Use (Rec 1)</button></td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>Tatenda Ncube</td>
+                <td><button type="button" class="mini-link" onclick="prefillCreate(2, 3)">Use (Rec 3)</button></td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>Chipo Dube</td>
+                <td><button type="button" class="mini-link" onclick="prefillCreate(3, 4)">Use (Rec 4)</button></td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td>Farai Chirwa</td>
+                <td class="meta">?</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <div class="db-sub">Recipients (IDs 1–4)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Name &amp; Method</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Cust 1</td><td>Tinashe Moyo · ZA BANK</td></tr>
+              <tr><td>2</td><td>Cust 1</td><td>Nyasha Moyo · UK MOBILE</td></tr>
+              <tr><td>3</td><td>Cust 2</td><td>Bongani Ncube · ZA BANK</td></tr>
+              <tr><td>4</td><td>Cust 3</td><td>Kudzai Dube · BW BANK</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="db-sub">Sample Seeded Transfers (IDs 1–11)</div>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Cust</th>
+              <th>Rec</th>
+              <th>Amount</th>
+              <th>Fee</th>
+              <th>Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>#1–#4</td><td>1</td><td>1 or 2</td><td>$50–$500</td><td>$2–$15</td><td>$52–$515</td><td><span class="badge PAID">PAID</span> <span class="badge PENDING">PENDING</span> <span class="badge CANCELLED">CANCELLED</span></td></tr>
+            <tr><td>#5–#7</td><td>2</td><td>3</td><td>$25–$300</td><td>$2–$9</td><td>$27–$309</td><td><span class="badge PAID">PAID</span> <span class="badge PENDING">PENDING</span> <span class="badge FAILED">FAILED</span></td></tr>
+            <tr><td>#8–#10</td><td>3</td><td>4</td><td>$80–$1000</td><td>$2.40–$30</td><td>$82.40–$1030</td><td><span class="badge PAID">PAID</span> <span class="badge PENDING">PENDING</span></td></tr>
+            <tr><td>#11</td><td>1</td><td>1</td><td>$60.00</td><td>$2.00</td><td>$62.00</td><td><span class="badge PENDING">PENDING</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="msg" class="msg">
+      <span id="msgText"></span>
+      <button type="button" id="msgClose" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="panel">
+      <div class="tabs">
+        <button type="button" class="tab active" id="tabCreate">New Transfer</button>
+        <button type="button" class="tab" id="tabLookup">Lookup History</button>
+      </div>
+
+      <form id="createPane">
+        <div class="row-3">
+          <div>
+            <label for="customerId">Customer ID</label>
+            <input id="customerId" type="number" min="1" value="1" required />
+          </div>
+          <div>
+            <label for="recipientId">Recipient ID</label>
+            <input id="recipientId" type="number" min="1" value="1" required />
+          </div>
+          <div>
+            <label for="amount">Amount (USD)</label>
+            <input id="amount" type="number" step="0.01" min="10" max="1000" value="100.00" required />
+          </div>
+        </div>
+        <button type="submit" class="btn">Create Transfer</button>
+      </form>
+
+      <div id="lookupPane" class="hidden">
+        <div class="row-3">
+          <div>
+            <label for="lookupCustomerId">Customer ID</label>
+            <input id="lookupCustomerId" type="number" min="1" value="1" />
+          </div>
+          <div>
+            <label for="statusFilter">Status</label>
+            <select id="statusFilter">
+              <option value="">All</option>
+              <option value="PENDING">PENDING</option>
+              <option value="PAID">PAID</option>
+              <option value="FAILED">FAILED</option>
+              <option value="CANCELLED">CANCELLED</option>
+            </select>
+          </div>
+          <div style="display: flex; align-items: flex-end;">
+            <button type="button" class="btn" id="loadBtn" style="width: 100%; margin-top: 0;">Load Transfers</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 style="margin: 0 0 10px; font-size: 1rem;">Transfers</h2>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Customer</th>
+              <th>Recipient</th>
+              <th>Amount</th>
+              <th>Fee</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr><td colspan="8" style="color: var(--muted);">No transfers loaded yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const msg = document.getElementById("msg");
+    const msgText = document.getElementById("msgText");
+    const tbody = document.getElementById("tbody");
+    const tabCreate = document.getElementById("tabCreate");
+    const tabLookup = document.getElementById("tabLookup");
+    const createPane = document.getElementById("createPane");
+    const lookupPane = document.getElementById("lookupPane");
+    const viewDbBtn = document.getElementById("viewDbBtn");
+    const dbPanel = document.getElementById("dbPanel");
+
+    viewDbBtn.addEventListener("click", () => {
+      const open = dbPanel.classList.toggle("hidden");
+      viewDbBtn.classList.toggle("active", !open);
+      viewDbBtn.textContent = open ? "View Database" : "Hide Database";
+    });
+
+    function prefillCreate(custId, recId) {
+      document.getElementById("customerId").value = custId;
+      document.getElementById("recipientId").value = recId;
+      switchTab("create");
+    }
+
+    function clearMsg() {
+      msg.className = "msg";
+      msgText.textContent = "";
+    }
+
+    function showMsg(text, isErr = false) {
+      msgText.textContent = text;
+      msg.className = "msg " + (isErr ? "err" : "ok");
+    }
+
+    function switchTab(mode) {
+      clearMsg();
+      const isCreate = mode === "create";
+      tabCreate.classList.toggle("active", isCreate);
+      tabLookup.classList.toggle("active", !isCreate);
+      createPane.classList.toggle("hidden", !isCreate);
+      lookupPane.classList.toggle("hidden", isCreate);
+    }
+
+    tabCreate.addEventListener("click", () => switchTab("create"));
+    tabLookup.addEventListener("click", () => switchTab("lookup"));
+    document.getElementById("msgClose").addEventListener("click", clearMsg);
+
+    function render(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="color: var(--muted);">No transfers found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(t => {
+        const cust = t.customerId ?? t.customer_id;
+        const rec = t.recipientId ?? t.recipient_id;
+        return `
+          <tr>
+            <td>#${t.id}</td>
+            <td>${cust}</td>
+            <td>${rec}</td>
+            <td>$${Number(t.amount).toFixed(2)}</td>
+            <td>$${Number(t.fee).toFixed(2)}</td>
+            <td>$${Number(t.total).toFixed(2)}</td>
+            <td><span class="badge ${t.status}">${t.status}</span></td>
+            <td>
+              ${t.status === "PENDING"
+                ? `<button type="button" class="btn-cancel" onclick="cancelTransfer(${t.id})">Cancel</button>`
+                : "—"}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadTransfers(keepBanner = false) {
+      if (!keepBanner) clearMsg();
+      const cid = document.getElementById("lookupCustomerId").value;
+      const st = document.getElementById("statusFilter").value;
+      const q = st ? `?status=${encodeURIComponent(st)}` : "";
+      const res = await fetch(`/customers/${cid}/transfers${q}`);
+      const data = await res.json();
+      if (!res.ok) {
+        showMsg(data.detail || "Could not load transfers.", true);
+        return;
+      }
+      render(data);
+    }
+
+    async function cancelTransfer(id) {
+      clearMsg();
+      const res = await fetch(`/transfers/${id}/cancel`, { method: "PATCH" });
+      const data = await res.json();
+      if (!res.ok) {
+        showMsg(data.detail || "Could not cancel transfer.", true);
+        return;
+      }
+      showMsg(`Transfer #${id} cancelled.`);
+      await loadTransfers(true);
+    }
+
+    createPane.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearMsg();
+      const payload = {
+        customerId: Number(document.getElementById("customerId").value),
+        recipientId: Number(document.getElementById("recipientId").value),
+        amount: Number(document.getElementById("amount").value)
+      };
+      const res = await fetch("/transfers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showMsg(data.detail || "Failed to create transfer.", true);
+        return;
+      }
+      showMsg(`Created #${data.id} · Fee $${Number(data.fee).toFixed(2)} · Total $${Number(data.total).toFixed(2)}`);
+      document.getElementById("lookupCustomerId").value = payload.customerId;
+      await loadTransfers(true);
+    });
+
+    document.getElementById("loadBtn").addEventListener("click", () => loadTransfers(false));
+</script>
+</body>
+</html>

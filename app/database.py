@@ -44,6 +44,8 @@ def init_db_from_schema(schema_path: Path = BASE_DIR / "schema.sql") -> None:
         return
     db_file = DATABASE_URL.removeprefix("sqlite:///")
     if schema_path.exists():
+        Path(str(db_file).replace("sqlite:///", "")).parent.mkdir(parents=True, exist_ok=True)
+
         conn = sqlite3.connect(db_file)
         try:
             conn.executescript(schema_path.read_text(encoding="utf-8"))

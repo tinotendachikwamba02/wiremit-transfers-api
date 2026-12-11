@@ -4,7 +4,8 @@ from typing import Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from pathlib import Path
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -147,3 +148,16 @@ def list_customer_transfers(
         query = query.filter(Transfer.status == normalized_status)
 
     return query.order_by(Transfer.id.desc()).all()
+
+
+UI_FILE_PATH = Path(__file__).resolve().parent / "static" / "index.html"
+
+
+@app.get("/ui", include_in_schema=False)
+def transfers_ui():
+    return FileResponse(UI_FILE_PATH)
+
+
+@app.get("/", include_in_schema=False)
+def root_redirect():
+    return RedirectResponse(url="/ui")
